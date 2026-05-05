@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinFamília — Controle Financeiro Familiar</title>
+
+  <!-- Google Fonts: Syne (display) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ========================================================
+       SIDEBAR — Menu lateral de navegação
+  ======================================================== -->
+  <aside class="sidebar" id="sidebar">
+    <!-- Logo / Brand -->
+    <div class="sidebar-brand">
+      <div class="brand-icon"><i class="fa-solid fa-chart-line"></i></div>
+      <div class="brand-text">
+        <span class="brand-name">FinFamília</span>
+        <span class="brand-sub">Controle Financeiro</span>
+      </div>
+    </div>
+
+    <!-- Menu principal -->
+    <nav class="sidebar-nav">
+      <ul>
+        <li>
+          <a href="#" class="nav-item active" data-page="dashboard">
+            <i class="fa-solid fa-gauge-high"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-item" data-page="receitas">
+            <i class="fa-solid fa-arrow-trend-up"></i>
+            <span>Receitas</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-item" data-page="despesas">
+            <i class="fa-solid fa-arrow-trend-down"></i>
+            <span>Despesas</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-item" data-page="metas">
+            <i class="fa-solid fa-bullseye"></i>
+            <span>Metas</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-item" data-page="relatorios">
+            <i class="fa-solid fa-file-chart-column"></i>
+            <span>Relatórios</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Rodapé da sidebar -->
+    <div class="sidebar-footer">
+      <button class="theme-toggle" id="themeToggle" title="Alternar tema">
+        <i class="fa-solid fa-moon" id="themeIcon"></i>
+        <span id="themeLabel">Modo Escuro</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ========================================================
+       TOPBAR — Cabeçalho superior mobile + desktop
+  ======================================================== -->
+  <header class="topbar">
+    <button class="menu-toggle" id="menuToggle">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+    <div class="topbar-title" id="pageTitle">Dashboard</div>
+    <div class="topbar-actions">
+      <div class="month-selector">
+        <i class="fa-regular fa-calendar"></i>
+        <select id="globalMonth">
+          <option value="0">Janeiro</option>
+          <option value="1">Fevereiro</option>
+          <option value="2">Março</option>
+          <option value="3">Abril</option>
+          <option value="4">Maio</option>
+          <option value="5">Junho</option>
+          <option value="6">Julho</option>
+          <option value="7">Agosto</option>
+          <option value="8">Setembro</option>
+          <option value="9">Outubro</option>
+          <option value="10">Novembro</option>
+          <option value="11">Dezembro</option>
+        </select>
+        <select id="globalYear"></select>
+      </div>
+      <button class="btn-icon" id="refreshBtn" title="Atualizar">
+        <i class="fa-solid fa-rotate-right"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================
+       MAIN CONTENT — Conteúdo principal
+  ======================================================== -->
+  <main class="main-content">
+
+    <!-- ====================================================
+         PÁGINA: DASHBOARD
+    ==================================================== -->
+    <section class="page active" id="page-dashboard">
+
+      <!-- Alerta inteligente de comportamento financeiro -->
+      <div class="alert-banner" id="alertBanner" style="display:none"></div>
+
+      <!-- KPI Cards principais -->
+      <div class="kpi-grid">
+        <div class="kpi-card" id="kpi-saldo">
+          <div class="kpi-icon green"><i class="fa-solid fa-wallet"></i></div>
+          <div class="kpi-body">
+            <span class="kpi-label">Saldo Atual</span>
+            <span class="kpi-value" id="kpiSaldo">R$ 0,00</span>
+            <span class="kpi-sub" id="kpiSaldoSub">—</span>
+          </div>
+          <div class="kpi-trend" id="kpiSaldoTrend"></div>
+        </div>
+
+        <div class="kpi-card" id="kpi-receitas">
+          <div class="kpi-icon blue"><i class="fa-solid fa-arrow-up-right-dots"></i></div>
+          <div class="kpi-body">
+            <span class="kpi-label">Receitas do Mês</span>
+            <span class="kpi-value" id="kpiReceitas">R$ 0,00</span>
+            <span class="kpi-sub" id="kpiReceitasSub">0 lançamentos</span>
+          </div>
+        </div>
+
+        <div class="kpi-card" id="kpi-despesas">
+          <div class="kpi-icon red"><i class="fa-solid fa-arrow-down-right-dots"></i></div>
+          <div class="kpi-body">
+            <span class="kpi-label">Despesas do Mês</span>
+            <span class="kpi-value" id="kpiDespesas">R$ 0,00</span>
+            <span class="kpi-sub" id="kpiDespesasSub">0 lançamentos</span>
+          </div>
+        </div>
+
+        <div class="kpi-card" id="kpi-economia">
+          <div class="kpi-icon yellow"><i class="fa-solid fa-piggy-bank"></i></div>
+          <div class="kpi-body">
+            <span class="kpi-label">Economia do Mês</span>
+            <span class="kpi-value" id="kpiEconomia">R$ 0,00</span>
+            <span class="kpi-sub" id="kpiEconomiaSub">0% da receita</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráficos principais -->
+      <div class="charts-grid">
+        <!-- Gráfico de linha: evolução financeira mensal -->
+        <div class="chart-card chart-wide">
+          <div class="chart-header">
+            <div>
+              <h3>Evolução Financeira</h3>
+              <p>Receitas vs Despesas — últimos 6 meses</p>
+            </div>
+            <div class="chart-legend">
+              <span><i class="dot green"></i> Receitas</span>
+              <span><i class="dot red"></i> Despesas</span>
+              <span><i class="dot blue"></i> Economia</span>
+            </div>
+          </div>
+          <div class="chart-body">
+            <canvas id="chartEvolucao"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico de pizza: distribuição de gastos -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3>Gastos por Categoria</h3>
+              <p>Distribuição do mês atual</p>
+            </div>
+          </div>
+          <div class="chart-body chart-body-donut">
+            <canvas id="chartCategorias"></canvas>
+          </div>
+          <div id="chartCategoriasLegend" class="donut-legend"></div>
+        </div>
+      </div>
+
+      <!-- Painel de inteligência financeira -->
+      <div class="insights-grid">
+        <div class="insight-card">
+          <div class="insight-header">
+            <i class="fa-solid fa-brain insight-icon"></i>
+            <h3>Análise Inteligente</h3>
+          </div>
+          <ul class="insight-list" id="insightList">
+            <li class="insight-empty">Adicione transações para gerar análises.</li>
+          </ul>
+        </div>
+
+        <div class="insight-card">
+          <div class="insight-header">
+            <i class="fa-solid fa-ranking-star insight-icon"></i>
+            <h3>Top Gastos do Mês</h3>
+          </div>
+          <ul class="ranking-list" id="rankingList">
+            <li class="insight-empty">Nenhuma despesa registrada.</li>
+          </ul>
+        </div>
+
+        <div class="insight-card">
+          <div class="insight-header">
+            <i class="fa-solid fa-bullseye insight-icon"></i>
+            <h3>Metas em Andamento</h3>
+          </div>
+          <ul class="metas-mini-list" id="metasMiniList">
+            <li class="insight-empty">Nenhuma meta criada.</li>
+          </ul>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ====================================================
+         PÁGINA: RECEITAS
+    ==================================================== -->
+    <section class="page" id="page-receitas">
+      <div class="page-header">
+        <h2>Controle de Receitas</h2>
+        <button class="btn-primary" id="btnNovaReceita">
+          <i class="fa-solid fa-plus"></i> Nova Receita
+        </button>
+      </div>
+
+      <!-- Filtros -->
+      <div class="filter-bar">
+        <select id="filtroReceitaMes">
+          <option value="">Todos os meses</option>
+        </select>
+        <select id="filtroReceitaCategoria">
+          <option value="">Todas as categorias</option>
+          <option value="Salário">Salário</option>
+          <option value="Extra">Extra</option>
+          <option value="Investimentos">Investimentos</option>
+          <option value="Freelance">Freelance</option>
+          <option value="Aluguel Recebido">Aluguel Recebido</option>
+          <option value="Outros">Outros</option>
+        </select>
+        <div class="filter-total">
+          Total filtrado: <strong id="totalReceitasFiltro">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <!-- Tabela de receitas -->
+      <div class="table-card">
+        <table class="data-table" id="tabelaReceitas">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Descrição</th>
+              <th>Categoria</th>
+              <th>Valor</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyReceitas">
+            <tr class="empty-row">
+              <td colspan="5">Nenhuma receita cadastrada. Clique em "Nova Receita".</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ====================================================
+         PÁGINA: DESPESAS
+    ==================================================== -->
+    <section class="page" id="page-despesas">
+      <div class="page-header">
+        <h2>Controle de Despesas</h2>
+        <div class="header-actions">
+          <div class="limit-indicator" id="limitIndicator" style="display:none">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span id="limitText">Limite: R$ 0,00</span>
+          </div>
+          <button class="btn-outline" id="btnSetLimit">
+            <i class="fa-solid fa-sliders"></i> Definir Limite
+          </button>
+          <button class="btn-primary" id="btnNovaDespesa">
+            <i class="fa-solid fa-plus"></i> Nova Despesa
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="filter-bar">
+        <select id="filtroDesMes">
+          <option value="">Todos os meses</option>
+        </select>
+        <select id="filtroDesCategoria">
+          <option value="">Todas as categorias</option>
+          <option value="Moradia">Moradia</option>
+          <option value="Alimentação">Alimentação</option>
+          <option value="Transporte">Transporte</option>
+          <option value="Saúde">Saúde</option>
+          <option value="Educação">Educação</option>
+          <option value="Lazer">Lazer</option>
+          <option value="Vestuário">Vestuário</option>
+          <option value="Serviços">Serviços</option>
+          <option value="Outros">Outros</option>
+        </select>
+        <select id="filtroDesTipo">
+          <option value="">Todos os tipos</option>
+          <option value="Fixa">Fixa</option>
+          <option value="Variável">Variável</option>
+        </select>
+        <div class="filter-total red-total">
+          Total filtrado: <strong id="totalDespesasFiltro">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <!-- Tabela de despesas -->
+      <div class="table-card">
+        <table class="data-table" id="tabelaDespesas">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Descrição</th>
+              <th>Categoria</th>
+              <th>Tipo</th>
+              <th>Valor</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyDespesas">
+            <tr class="empty-row">
+              <td colspan="6">Nenhuma despesa cadastrada. Clique em "Nova Despesa".</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ====================================================
+         PÁGINA: METAS
+    ==================================================== -->
+    <section class="page" id="page-metas">
+      <div class="page-header">
+        <h2>Metas Financeiras</h2>
+        <button class="btn-primary" id="btnNovaMeta">
+          <i class="fa-solid fa-plus"></i> Nova Meta
+        </button>
+      </div>
+
+      <!-- Grid de metas -->
+      <div class="metas-grid" id="metasGrid">
+        <div class="meta-empty">
+          <i class="fa-solid fa-bullseye"></i>
+          <p>Nenhuma meta criada ainda.</p>
+          <p>Clique em "Nova Meta" para começar!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================
+         PÁGINA: RELATÓRIOS
+    ==================================================== -->
+    <section class="page" id="page-relatorios">
+      <div class="page-header">
+        <h2>Relatórios Financeiros</h2>
+        <div class="header-actions">
+          <button class="btn-outline" id="btnExportCSV">
+            <i class="fa-solid fa-file-csv"></i> Exportar CSV
+          </button>
+          <button class="btn-outline" id="btnExportJSON">
+            <i class="fa-solid fa-file-code"></i> Exportar JSON
+          </button>
+        </div>
+      </div>
+
+      <!-- KPIs anuais -->
+      <div class="kpi-grid relatorio-kpis">
+        <div class="kpi-card">
+          <div class="kpi-icon green"><i class="fa-solid fa-circle-dollar-to-slot"></i></div>
+          <div class="kpi-body">
+            <span class="kpi-label">Total Receitas (Ano)</span>
+            <span class="kpi-value" id="relTotalReceitas">R$ 0,00</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon red"><i class="fa-solid fa-money-bill-transfer"></i></div>
+          <div class="kpi-body">
+            <span class="kpi-label">Total Despesas (Ano)</span>
+            <span class="kpi-value" id="relTotalDespesas">R$ 0,00</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon yellow"><i class="fa-solid fa-sack-dollar"></i></div>
+          <div class="kpi-body">
+            <span class="kpi-label">Economia Total (Ano)</span>
+            <span class="kpi-value" id="relEconomiaTotal">R$ 0,00</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon blue"><i class="fa-solid fa-percent"></i></div>
+          <div class="kpi-body">
+            <span class="kpi-label">Taxa Média de Economia</span>
+            <span class="kpi-value" id="relTaxaMedia">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráfico anual -->
+      <div class="chart-card" style="margin-bottom:1.5rem">
+        <div class="chart-header">
+          <div>
+            <h3>Resumo Anual</h3>
+            <p>Receitas e Despesas por mês</p>
+          </div>
+        </div>
+        <div class="chart-body">
+          <canvas id="chartAnual"></canvas>
+        </div>
+      </div>
+
+      <!-- Ranking de maiores gastos -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3>Ranking de Gastos</h3>
+              <p>Por categoria no ano</p>
+            </div>
+          </div>
+          <div class="chart-body">
+            <canvas id="chartRanking"></canvas>
+          </div>
+        </div>
+
+        <!-- Previsão financeira -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3>Previsão Financeira</h3>
+              <p>Projeção dos próximos 3 meses</p>
+            </div>
+          </div>
+          <div class="chart-body">
+            <canvas id="chartPrevisao"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabela mensal detalhada -->
+      <div class="table-card" style="margin-top:1.5rem">
+        <div class="table-title">Resumo Mensal Detalhado</div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Mês</th>
+              <th>Receitas</th>
+              <th>Despesas</th>
+              <th>Economia</th>
+              <th>Taxa %</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyRelatorio"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main><!-- /main-content -->
+
+  <!-- ========================================================
+       MODAIS — Formulários de cadastro
+  ======================================================== -->
+
+  <!-- Modal: Nova Receita -->
+  <div class="modal-overlay" id="modalReceita">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalReceitaTitle">Nova Receita</h3>
+        <button class="modal-close" data-close="modalReceita"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="receitaId" />
+        <div class="form-group">
+          <label>Data *</label>
+          <input type="date" id="receitaData" required />
+        </div>
+        <div class="form-group">
+          <label>Descrição *</label>
+          <input type="text" id="receitaDescricao" placeholder="Ex: Salário março" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Valor (R$) *</label>
+            <input type="number" id="receitaValor" placeholder="0,00" min="0.01" step="0.01" required />
+          </div>
+          <div class="form-group">
+            <label>Categoria *</label>
+            <select id="receitaCategoria">
+              <option value="Salário">Salário</option>
+              <option value="Extra">Extra</option>
+              <option value="Investimentos">Investimentos</option>
+              <option value="Freelance">Freelance</option>
+              <option value="Aluguel Recebido">Aluguel Recebido</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" data-close="modalReceita">Cancelar</button>
+        <button class="btn-primary" id="btnSalvarReceita">
+          <i class="fa-solid fa-floppy-disk"></i> Salvar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Nova Despesa -->
+  <div class="modal-overlay" id="modalDespesa">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalDespesaTitle">Nova Despesa</h3>
+        <button class="modal-close" data-close="modalDespesa"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="despesaId" />
+        <div class="form-group">
+          <label>Data *</label>
+          <input type="date" id="despesaData" required />
+        </div>
+        <div class="form-group">
+          <label>Descrição *</label>
+          <input type="text" id="despesaDescricao" placeholder="Ex: Supermercado" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Valor (R$) *</label>
+            <input type="number" id="despesaValor" placeholder="0,00" min="0.01" step="0.01" required />
+          </div>
+          <div class="form-group">
+            <label>Tipo *</label>
+            <select id="despesaTipo">
+              <option value="Variável">Variável</option>
+              <option value="Fixa">Fixa</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Categoria *</label>
+          <select id="despesaCategoria">
+            <option value="Moradia">Moradia</option>
+            <option value="Alimentação">Alimentação</option>
+            <option value="Transporte">Transporte</option>
+            <option value="Saúde">Saúde</option>
+            <option value="Educação">Educação</option>
+            <option value="Lazer">Lazer</option>
+            <option value="Vestuário">Vestuário</option>
+            <option value="Serviços">Serviços</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" data-close="modalDespesa">Cancelar</button>
+        <button class="btn-primary" id="btnSalvarDespesa">
+          <i class="fa-solid fa-floppy-disk"></i> Salvar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Nova Meta -->
+  <div class="modal-overlay" id="modalMeta">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalMetaTitle">Nova Meta Financeira</h3>
+        <button class="modal-close" data-close="modalMeta"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="metaId" />
+        <div class="form-group">
+          <label>Nome da Meta *</label>
+          <input type="text" id="metaNome" placeholder="Ex: Reserva de Emergência" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Valor Alvo (R$) *</label>
+            <input type="number" id="metaValorAlvo" placeholder="0,00" min="1" step="0.01" required />
+          </div>
+          <div class="form-group">
+            <label>Valor Atual (R$)</label>
+            <input type="number" id="metaValorAtual" placeholder="0,00" min="0" step="0.01" value="0" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Prazo *</label>
+            <input type="date" id="metaPrazo" required />
+          </div>
+          <div class="form-group">
+            <label>Ícone</label>
+            <select id="metaIcone">
+              <option value="fa-house">🏠 Casa</option>
+              <option value="fa-plane">✈️ Viagem</option>
+              <option value="fa-shield-halved">🛡️ Emergência</option>
+              <option value="fa-car">🚗 Veículo</option>
+              <option value="fa-graduation-cap">🎓 Educação</option>
+              <option value="fa-heart">❤️ Saúde</option>
+              <option value="fa-star">⭐ Sonho</option>
+              <option value="fa-piggy-bank">🐷 Poupança</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" data-close="modalMeta">Cancelar</button>
+        <button class="btn-primary" id="btnSalvarMeta">
+          <i class="fa-solid fa-floppy-disk"></i> Salvar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Atualizar progresso da meta -->
+  <div class="modal-overlay" id="modalMetaProgress">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>Atualizar Progresso</h3>
+        <button class="modal-close" data-close="modalMetaProgress"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="progressMetaId" />
+        <div class="form-group">
+          <label>Valor Atual (R$)</label>
+          <input type="number" id="progressValor" placeholder="0,00" min="0" step="0.01" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" data-close="modalMetaProgress">Cancelar</button>
+        <button class="btn-primary" id="btnSalvarProgress">
+          <i class="fa-solid fa-floppy-disk"></i> Atualizar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Definir Limite de Gastos -->
+  <div class="modal-overlay" id="modalLimit">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>Limite Mensal de Gastos</h3>
+        <button class="modal-close" data-close="modalLimit"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Limite (R$)</label>
+          <input type="number" id="limitValor" placeholder="0,00" min="0" step="0.01" />
+          <small>Defina 0 para desativar o alerta.</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" data-close="modalLimit">Cancelar</button>
+        <button class="btn-primary" id="btnSalvarLimit">
+          <i class="fa-solid fa-floppy-disk"></i> Salvar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificação -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
